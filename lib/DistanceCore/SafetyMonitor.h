@@ -48,8 +48,8 @@ struct SafetyConfig {
 struct MonitorOutputs {
     SafetyZone zone;       ///< Active safety classification.
     float distanceCm;      ///< Last valid distance in cm, or -1.0f when OUT_OF_RANGE.
-    bool ledRed;           ///< True when the red danger indicator should be illuminated.
-    bool ledYellow;        ///< True when the yellow warning indicator should be illuminated.
+    bool ledRed;           ///< True when the red danger LED is ON (pulses in sync with DANGER buzzer).
+    bool ledYellow;        ///< True when the yellow warning LED is ON (pulses in sync with WARNING buzzer).
     bool ledGreen;         ///< True when the green safe indicator should be illuminated.
     bool buzzerActive;     ///< True when the passive buzzer should emit sound right now.
     uint16_t buzzerFreqHz; ///< Target PWM frequency [Hz], or 0 when @ref buzzerActive is false.
@@ -92,9 +92,9 @@ public:
     void updateDistance(float distanceCm, uint32_t nowMs);
 
     /**
-     * @brief Advances the non-blocking buzzer ON/OFF pattern without changing the distance.
+     * @brief Advances the non-blocking buzzer and alert LED ON/OFF pattern without changing the distance.
      *
-     * Should be called frequently from the main loop so beep cadence remains
+     * Should be called frequently from the main loop so acoustic and visual alert cadence remains
      * crisp between ultrasonic sensor pings. Safe across 32-bit millis() rollover.
      *
      * @param nowMs Current monotonic timestamp in milliseconds.

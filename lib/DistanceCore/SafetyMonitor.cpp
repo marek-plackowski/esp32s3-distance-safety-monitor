@@ -31,7 +31,7 @@ void SafetyMonitor::updateDistance(float distanceCm, uint32_t nowMs) {
     if (nextZone != currentZone_) {
         currentZone_ = nextZone;
         buzzerPhaseStartMs_ = nowMs;
-        // Trigger acoustic feedback immediately when escalating into an alert zone.
+        // Trigger acoustic and visual feedback immediately when escalating into an alert zone.
         buzzerOn_ = (currentZone_ == SafetyZone::WARNING || currentZone_ == SafetyZone::DANGER);
     } else {
         tick(nowMs);
@@ -69,8 +69,8 @@ MonitorOutputs SafetyMonitor::getOutputs() const {
     MonitorOutputs out{};
     out.zone         = currentZone_;
     out.distanceCm   = lastDistanceCm_;
-    out.ledRed       = (currentZone_ == SafetyZone::DANGER);
-    out.ledYellow    = (currentZone_ == SafetyZone::WARNING);
+    out.ledRed       = (currentZone_ == SafetyZone::DANGER) && buzzerOn_;
+    out.ledYellow    = (currentZone_ == SafetyZone::WARNING) && buzzerOn_;
     out.ledGreen     = (currentZone_ == SafetyZone::SAFE);
     out.buzzerActive = buzzerOn_;
 
