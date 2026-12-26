@@ -53,12 +53,9 @@ Built for **ESP32-S3-WROOM-1 N16R8 (16 MB Flash, 8 MB Octal PSRAM)** *(configure
 
 https://github.com/user-attachments/assets/fb773a2b-94ef-4c39-a1e3-9f0da6e71e61
 
-<details>
-<summary><b>Bench setup &amp; live UART logs demo (30 s, wide view)</b> — obstacle approach/retreat with real-time <code>[ZONE]</code> transition logs streaming in CLion</summary>
+**Bench setup & wide view (30 s)** — full desk setup showing obstacle approach and retreat alongside live UART serial logs updating in CLion:
 
 https://github.com/user-attachments/assets/6a60f721-3b8e-45d9-925b-2db2f7317918
-
-</details>
 
 ## Signal Processing, Safety Zones & Hysteresis
 
