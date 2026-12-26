@@ -120,34 +120,39 @@ void test_out_of_range_handles_negative_and_too_far_values(void) {
                             static_cast<uint8_t>(monitor.getZone()));
 }
 
-/** @brief Verifies non-blocking WARNING buzzer ON (150 ms) / OFF (350 ms) cadence. */
+/** @brief Verifies non-blocking WARNING buzzer and yellow LED cadence (150 ms ON / 350 ms OFF). */
 void test_warning_buzzer_pattern_timing(void) {
     SafetyMonitor monitor;
     monitor.begin(0);
 
     monitor.updateDistance(10.0f, 1000);
     TEST_ASSERT_TRUE(monitor.getOutputs().buzzerActive);
+    TEST_ASSERT_TRUE(monitor.getOutputs().ledYellow);
 
     // 1 ms before ON phase expires -> still active.
     monitor.tick(1149);
     TEST_ASSERT_TRUE(monitor.getOutputs().buzzerActive);
+    TEST_ASSERT_TRUE(monitor.getOutputs().ledYellow);
 
-    // Exact ON expiry -> switches OFF.
+    // Exact ON expiry -> buzzer and yellow LED switch OFF together.
     monitor.tick(1150);
     TEST_ASSERT_FALSE(monitor.getOutputs().buzzerActive);
     TEST_ASSERT_EQUAL_UINT16(0, monitor.getOutputs().buzzerFreqHz);
+    TEST_ASSERT_FALSE(monitor.getOutputs().ledYellow);
 
-    // 1 ms before OFF phase expires -> still silent.
+    // 1 ms before OFF phase expires -> still off.
     monitor.tick(1499);
     TEST_ASSERT_FALSE(monitor.getOutputs().buzzerActive);
+    TEST_ASSERT_FALSE(monitor.getOutputs().ledYellow);
 
-    // Exact OFF expiry -> switches back ON at 1000 Hz.
+    // Exact OFF expiry -> switches back ON at 1000 Hz in sync with yellow LED.
     monitor.tick(1500);
     TEST_ASSERT_TRUE(monitor.getOutputs().buzzerActive);
     TEST_ASSERT_EQUAL_UINT16(1000, monitor.getOutputs().buzzerFreqHz);
+    TEST_ASSERT_TRUE(monitor.getOutputs().ledYellow);
 }
 
-/** @brief Verifies DANGER cadence (80 ms ON / 80 ms OFF) across uint32_t millis() rollover. */
+/** @brief Verifies DANGER buzzer and red LED cadence (80 ms ON / 80 ms OFF) across uint32_t rollover. */
 void test_danger_buzzer_pattern_and_millis_rollover(void) {
     SafetyMonitor monitor;
     const uint32_t startMs = UINT32_MAX - 50U;
@@ -155,18 +160,22 @@ void test_danger_buzzer_pattern_and_millis_rollover(void) {
 
     monitor.updateDistance(3.0f, startMs);
     TEST_ASSERT_TRUE(monitor.getOutputs().buzzerActive);
+    TEST_ASSERT_TRUE(monitor.getOutputs().ledRed);
 
     // 79 ms elapsed (already wrapped past UINT32_MAX) -> still ON.
     monitor.tick(startMs + 79U);
     TEST_ASSERT_TRUE(monitor.getOutputs().buzzerActive);
+    TEST_ASSERT_TRUE(monitor.getOutputs().ledRed);
 
-    // 80 ms elapsed -> toggles OFF cleanly despite wrap-around.
+    // 80 ms elapsed -> buzzer and red LED toggle OFF cleanly despite wrap-around.
     monitor.tick(startMs + 80U);
     TEST_ASSERT_FALSE(monitor.getOutputs().buzzerActive);
+    TEST_ASSERT_FALSE(monitor.getOutputs().ledRed);
 
-    // 160 ms elapsed -> toggles back ON at 2400 Hz.
+    // 160 ms elapsed -> toggles back ON at 2400 Hz in sync with red LED.
     monitor.tick(startMs + 160U);
     TEST_ASSERT_TRUE(monitor.getOutputs().buzzerActive);
+    TEST_ASSERT_TRUE(monitor.getOutputs().ledRed);
     TEST_ASSERT_EQUAL_UINT16(2400, monitor.getOutputs().buzzerFreqHz);
 }
 
